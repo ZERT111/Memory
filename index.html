@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Website Game Puzzle</title>
+    <style>
+        /* --- SEMUA CSS DI SINI --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { background-color: #f0f2f5; text-align: center; padding-bottom: 50px; }
+
+        nav { background: #007bff; color: white; padding: 1rem; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+
+        .container { max-width: 600px; margin: auto; background: white; padding: 20px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+
+        h2 { margin-bottom: 20px; color: #333; }
+
+        /* Grid Game */
+        .memory-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            perspective: 1000px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1/1;
+            background-color: #333;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: transform 0.3s, background 0.3s;
+        }
+
+        .card.flipped { background-color: #007bff; transform: rotateY(180deg); }
+        .card.matched { background-color: #28a745; cursor: default; }
+
+        button {
+            padding: 10px 25px;
+            font-size: 1rem;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+
+    <nav><h1>Website Game Saya</h1></nav>
+
+    <div class="container">
+        <h2>Memory Puzzle Game</h2>
+        <div id="memory-board" class="memory-board"></div>
+        <button onclick="resetGame()">Ulangi Game</button>
+    </div>
+
+    <script>
+        /* --- SEMUA LOGIKA GAME DI SINI --- */
+        const symbols = ['🍎', '🍎', '🚀', '🚀', '💎', '💎', '👻', '👻', '🐱', '🐱', '⚽', '⚽', '🎨', '🎨', '🌟', '🌟'];
+        let flippedCards = [];
+        let matchedCards = [];
+
+        function createBoard() {
+            const board = document.getElementById('memory-board');
+            board.innerHTML = '';
+            // Acak kartu
+            const shuffled = symbols.sort(() => Math.random() - 0.5);
+
+            shuffled.forEach((symbol) => {
+                const card = document.createElement('div');
+                card.classList.add('card');
+                card.dataset.symbol = symbol;
+                card.innerHTML = "?";
+                card.onclick = () => flip(card);
+                board.appendChild(card);
+            });
+        }
+
+        function flip(card) {
+            // Cegah klik kartu yang sama atau sudah terbuka
+            if (flippedCards.length < 2 && !card.classList.contains('flipped') && !card.classList.contains('matched')) {
+                card.classList.add('flipped');
+                card.innerHTML = card.dataset.symbol;
+                flippedCards.push(card);
+
+                if (flippedCards.length === 2) {
+                    setTimeout(checkMatch, 600);
+                }
+            }
+        }
+
+        function checkMatch() {
+            const [c1, c2] = flippedCards;
+            if (c1.dataset.symbol === c2.dataset.symbol) {
+                c1.classList.add('matched');
+                c2.classList.add('matched');
+                matchedCards.push(c1, c2);
+                if (matchedCards.length === symbols.length) alert("Selamat! Kamu Menang!");
+            } else {
+                c1.classList.remove('flipped');
+                c2.classList.remove('flipped');
+                c1.innerHTML = "?";
+                c2.innerHTML = "?";
+            }
+            flippedCards = [];
+        }
+
+        function resetGame() {
+            matchedCards = [];
+            flippedCards = [];
+            createBoard();
+        }
+
+        // Mulai game saat halaman dibuka
+        createBoard();
+    </script>
+</body>
+</html>
